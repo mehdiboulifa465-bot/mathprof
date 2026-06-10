@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MathProf">
+<meta name="theme-color" content="#1a73e8">
+<title>MathProf</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231a73e8'/><text y='.9em' font-size='80' x='10'>📐</text></svg>">
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #1557b0;
+    --primary-light: #e8f0fe;
+    --secondary: #34a853;
+    --danger: #ea4335;
+    --warning: #fbbc04;
+    --purple: #9c27b0;
+    --orange: #ff6d00;
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #202124;
+    --text-light: #5f6368;
+    --border: #e0e0e0;
+    --shadow: 0 2px 10px rgba(0,0,0,0.1);
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 20px 20px 30px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(26,115,232,0.3);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+  }
+  .app-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .app-icon {
+    width: 40px; height: 40px;
+    background: white;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .settings-btn {
+    background: rgba(255,255,255,0.2);
+    border: none; color: white;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* CLASSES TABS */
+  .classes-tabs {
+    display: flex; gap: 8px;
+    overflow-x: auto; padding-bottom: 5px;
+    scrollbar-width: none;
+  }
+  .classes-tabs::-webkit-scrollbar { display: none; }
+  .class-tab {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 13px; font-weight: 600;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .class-tab.active { background: white; color: var(--primary); border-color: white; }
+  /* NAV BOTTOM */
+  .nav-bottom {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    display: flex; z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+  }
+  .nav-item {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center;
+    padding: 10px 5px;
+    cursor: pointer; transition: all 0.2s;
+    border: none; background: none;
+    color: var(--text-light);
+    font-size: 10px; gap: 3px;
+  }
+  .nav-item .nav-icon { font-size: 22px; }
+  .nav-item.active { color: var(--primary); }
+  .nav-item.active .nav-icon { transform: scale(1.1); }
+  /* MAIN */
+  .main { padding: 20px; padding-bottom: 90px; }
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px; margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-header {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  /* BOUTONS */
+  .btn {
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    border: none; cursor: pointer;
+    font-size: 14px; font-weight: 600;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-success { background: var(--secondary); color: white; }
+  .btn-danger  { background: var(--danger);    color: white; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+  .btn-icon {
+    width: 36px; height: 36px;
+    padding: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    background: var(--primary-light); color: var(--primary);
+    border: none; cursor: pointer;
+  }
+  /* FAB */
+  .fab {
+    position: fixed; bottom: 80px; right: 20px;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--primary); color: white;
+    border: none; font-size: 26px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(26,115,232,0.4);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 99; transition: all 0.2s;
+  }
+  .fab:hover { transform: scale(1.1); }
+  /* STATS */
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--primary);
+    text-align: center;
+  }
+  .stat-card.green  { border-left-color: var(--secondary); }
+  .stat-card.red    { border-left-color: var(--danger); }
+  .stat-card.orange { border-left-color: var(--orange); }
+  .stat-number { font-size: 28px; font-weight: 800; color: var(--primary); }
+  .stat-card.green  .stat-number { color: var(--secondary); }
+  .stat-card.red    .stat-number { color: var(--danger); }
+  .stat-card.orange .stat-number { color: var(--orange); }
+  .stat-label { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+  /* ÉLÈVES */
+  .students-list { display: flex; flex-direction: column; gap: 8px; }
+  .student-item {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow);
+    cursor: pointer; transition: all 0.2s;
+    border: 1px solid var(--border);
+  }
+  .student-item:hover { transform: translateX(4px); border-color: var(--primary); }
+  .student-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px;
+    color: white; flex-shrink: 0;
+  }
+  .student-info { flex: 1; }
+  .student-name { font-weight: 600; font-size: 14px; }
+  .student-stats { display: flex; gap: 8px; margin-top: 3px; }
+  .badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .badge-blue   { background: #e8f0fe; color: var(--primary); }
+  .badge-green  { background: #e6f4ea; color: var(--secondary); }
+  .badge-red    { background: #fce8e6; color: var(--danger); }
+  .badge-orange { background: #fff3e0; color: var(--orange); }
+  .badge-purple { background: #f3e5f5; color: var(--purple); }
+  .badge-gray   { background: #f1f3f4; color: var(--text-light); }
+  .student-moyenne { font-size: 18px; font-weight: 800; min-width: 45px; text-align: right; }
+  /* FORMULAIRES */
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--text-light); margin-bottom: 6px; }
+  input, select, textarea {
+    width: 100%; padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px; background: var(--bg); color: var(--text);
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--primary); background: white;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  /* MODALES */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200; display: none;
+    align-items: flex-end;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: white; width: 100%;
+    max-width: 600px; margin: 0 auto;
+    border-radius: 24px 24px 0 0;
+    max-height: 90vh; overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 12px auto 0;
+  }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-body { padding: 20px; }
+  .modal-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px;
+    justify-content: flex-end;
+  }
+  /* NOTES TABLE */
+  .notes-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .notes-table th {
+    background: var(--primary-light); color: var(--primary);
+    padding: 8px 10px; text-align: left; font-weight: 700; border-radius: 4px;
+  }
+  .notes-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .notes-table tr:hover td { background: var(--bg); }
+  /* TYPE BADGES */
+  .type-ds      { background: #e8f0fe; color: #1a73e8; }
+  .type-dm      { background: #fff3e0; color: #ff6d00; }
+  .type-interro { background: #e6f4ea; color: #34a853; }
+  .type-bac     { background: #fce8e6; color: #ea4335; }
+  .type-part    { background: #f3e5f5; color: #9c27b0; }
+  .type-cahier  { background: #e0f7fa; color: #00838f; }
+  /* APPRECIATION */
+  .apprec    { padding: 3px 8px; border-radius: 8px; font-weight: 700; font-size: 12px; }
+  .apprec-TB { background: #e6f4ea; color: #137333; }
+  .apprec-B  { background: #e8f0fe; color: #1a73e8; }
+  .apprec-AB { background: #fff3e0; color: #e37400; }
+  .apprec-I  { background: #fce8e6; color: #c5221f; }
+  /* TRIMESTRE TABS */
+  .trimestre-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+  .trim-tab {
+    flex: 1; padding: 8px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: white; cursor: pointer;
+    font-size: 12px; font-weight: 600;
+    text-align: center; transition: all 0.2s;
+    color: var(--text-light);
+  }
+  .trim-tab.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  /* MOYENNE BADGE */
+  .moyenne-badge {
+    display: inline-block; padding: 4px 12px;
+    border-radius: 20px; font-weight: 800; font-size: 14px;
+  }
+  .moy-excellent { background: #e6f4ea; color: #137333; }
+  .moy-bien      { background: #e8f0fe; color: #1a73e8; }
+  .moy-moyen     { background: #fff3e0; color: #e37400; }
+  .moy-faible    { background: #fce8e6; color: #c5221f; }
+  /* SEARCH */
+  .search-bar { position: relative; margin-bottom: 16px; }
+  .search-bar input { padding-left: 40px; }
+  .search-icon {
+    position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light); font-size: 16px;
+  }
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 13px; font-weight: 700;
+    color: var(--text-light);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 10px; margin-top: 16px;
+  }
+  /* SETTINGS */
+  .settings-item {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .settings-item:last-child { border-bottom: none; }
+  .settings-label { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+  .settings-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  /* TOGGLE */
+  .toggle { position: relative; width: 44px; height: 24px; }
+  .toggle input { display: none; }
+  .toggle-slider {
+    position: absolute; inset: 0;
+    background: var(--border); border-radius: 12px;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .toggle-slider::before {
+    content: ''; position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%; background: white;
+    top: 3px; left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .toggle input:checked + .toggle-slider { background: var(--primary); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+  /* PROFIL ÉLÈVE */
+  .profil-header {
+    color: white; padding: 24px 20px;
+    border-radius: var(--radius);
+    margin-bottom: 16px; text-align: center;
+  }
+  .profil-avatar {
+    width: 70px; height: 70px;
+    border-radius: 50%; border: 3px solid white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 800; color: white;
+    margin: 0 auto 12px;
+  }
+  .profil-name  { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .profil-class { font-size: 13px; opacity: 0.85; }
+  .profil-moy   { font-size: 36px; font-weight: 900; margin-top: 12px; }
+  /* COLOR PICKER */
+  .color-options { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+  .color-option {
+    width: 40px; height: 40px;
+    border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent; transition: all 0.2s;
+  }
+  .color-option.selected { border-color: var(--text); transform: scale(1.15); }
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #333; color: white;
+    padding: 12px 24px; border-radius: 24px;
+    font-size: 14px; font-weight: 600;
+    opacity: 0; transition: all 0.3s;
+    z-index: 300; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; }
+  /* DISCIPLINE */
+  .discip-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .discip-item:last-child { border-bottom: none; }
+  .discip-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  /* RESPONSIVE MAC */
+  @media (min-width: 768px) {
+    .main { max-width: 700px; margin: 0 auto; padding: 30px 20px 100px; }
+    .header { padding: 20px 40px 30px; }
+    .nav-bottom { max-width: 700px; left: 50%; transform: translateX(-50%); border-radius: 20px 20px 0 0; }
+    .modal { border-radius: 24px; margin-bottom: 40px; }
+    .modal-overlay { align-items: center; }
+    .fab { right: calc(50% - 330px); }
+  }
+</style>
+</head>
+<body>
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="app-title">
+      <div class="app-icon">📐</div>
+      <span>MathProf</span>
+    </div>
+    <button class="settings-btn" onclick="showPage('settings')" title="Paramètres">⚙️</button>
+  </div>
+  <div class="classes-tabs" id="classesTabs"></div>
+</div>
+<!-- MAIN -->
+<div class="main">
+  <!-- PAGE DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="section-title">📊 Vue d'ensemble</div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🏆 Meilleures moyennes</div>
+      </div>
+      <div id="topStudents"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚠️ À surveiller</div>
+      </div>
+      <div id="lowStudents"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📅 Dernières évaluations</div>
+      </div>
+      <div id="recentEvals"></div>
+    </div>
+  </div>
+  <!-- PAGE ÉLÈVES -->
+  <div class="page" id="page-eleves">
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Rechercher un élève..." id="searchInput" oninput="filterStudents()">
+    </div>
+    <div class="trimestre-tabs">
+      <button class="trim-tab active" onclick="setTrimestre(1,this)">T1</button>
+      <button class="trim-tab" onclick="setTrimestre(2,this)">T2</button>
+      <button class="trim-tab" onclick="setTrimestre(3,this)">T3</button>
+    </div>
+    <div class="students-list" id="studentsList"></div>
+  </div>
+  <!-- PAGE NOTES -->
+  <div class="page" id="page-notes">
+    <div class="trimestre-tabs">
+      <button class="trim-tab active" onclick="setTrimestre(1,this)">T1</button>
+      <button class="trim-tab" onclick="setTrimestre(2,this)">T2</button>
+      <button class="trim-tab" onclick="setTrimestre(3,this)">T3</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📝 Toutes les évaluations</div>
+        <button class="btn btn-primary btn-sm" onclick="openModalNote()">+ Ajouter</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="notes-table" id="notesTable">
+          <thead>
+            <tr>
+              <th>Élève</th><th>Type</th><th>Note</th>
+              <th>Coeff</th><th>Date</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="notesTableBody"></tbody>
+        </table>
+      </div>
+      <div id="notesEmpty" class="empty-state" style="display:none;">
+        <div class="empty-icon">📝</div>
+        <p>Aucune évaluation pour cette classe</p>
+      </div>
+    </div>
+  </div>
+  <!-- PAGE DISCIPLINE -->
+  <div class="page" id="page-discipline">
+    <div class="trimestre-tabs">
+      <button class="trim-tab active" onclick="setTrimestre(1,this)">T1</button>
+      <button class="trim-tab" onclick="setTrimestre(2,this)">T2</button>
+      <button class="trim-tab" onclick="setTrimestre(3,this)">T3</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🚨 Discipline & Comportement</div>
+        <button class="btn btn-primary btn-sm" onclick="openModalDiscipline()">+ Ajouter</button>
+      </div>
+      <div id="disciplineList"></div>
+      <div id="disciplineEmpty" class="empty-state" style="display:none;">
+        <div class="empty-icon">✅</div>
+        <p>Aucun incident pour cette classe</p>
+      </div>
+    </div>
+  </div>
+  <!-- PAGE PARAMÈTRES -->
+  <div class="page" id="page-settings">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">🎨 Apparence</div>
+      <div class="form-group">
+        <label>Couleur principale</label>
+        <div class="color-options">
+          <div class="color-option selected" style="background:#1a73e8;" onclick="changeColor('#1a73e8','#1557b0',this)"></div>
+          <div class="color-option" style="background:#9c27b0;" onclick="changeColor('#9c27b0','#6a0080',this)"></div>
+          <div class="color-option" style="background:#34a853;" onclick="changeColor('#34a853','#1e7e34',this)"></div>
+          <div class="color-option" style="background:#ea4335;" onclick="changeColor('#ea4335','#b31412',this)"></div>
+          <div class="color-option" style="background:#ff6d00;" onclick="changeColor('#ff6d00','#c43c00',this)"></div>
+          <div class="color-option" style="background:#00838f;" onclick="changeColor('#00838f','#005662',this)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">⚖️ Coefficients</div>
+      <div id="coeffSettings"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">🏫 Gestion des classes</div>
+      <div id="classesList"></div>
+      <button class="btn btn-primary" style="margin-top:12px;width:100%;" onclick="openModalAddClass()">+ Ajouter une classe</button>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">👨‍🎓 Gestion des élèves</div>
+      <p style="font-size:13px;color:var(--text-light);margin-bottom:12px;">Classe sélectionnée : <strong id="settingsClassName"></strong></p>
+      <div id="settingsStudentsList"></div>
+      <button class="btn btn-primary" style="margin-top:12px;width:100%;" onclick="openModalAddStudent()">+ Ajouter un élève</button>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">💾 Données</div>
+      <div class="settings-item" onclick="exportData()">
+        <div class="settings-label">
+          <div class="settings-icon" style="background:#e8f0fe;">📤</div>
+          Exporter les données (JSON)
+        </div>
+        <span>›</span>
+      </div>
+      <div class="settings-item" onclick="document.getElementById('importFile').click()">
+        <div class="settings-label">
+          <div class="settings-icon" style="background:#e6f4ea;">📥</div>
+          Importer des données
+        </div>
+        <span>›</span>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
+      <div class="settings-item" onclick="confirmReset()">
+        <div class="settings-label">
+          <div class="settings-icon" style="background:#fce8e6;">🗑️</div>
+          <span style="color:var(--danger);">Réinitialiser toutes les données</span>
+        </div>
+        <span>›</span>
+      </div>
+    </div>
+    <div class="card" style="text-align:center;padding:20px;">
+      <div style="font-size:32px;margin-bottom:8px;">📐</div>
+      <div style="font-weight:700;font-size:16px;">MathProf</div>
+      <div style="color:var(--text-light);font-size:12px;margin-top:4px;">Application de gestion de classe</div>
+    </div>
+  </div>
+</div><!-- fin .main -->
+<!-- NAV BOTTOM -->
+<nav class="nav-bottom">
+  <button class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+    <span class="nav-icon">🏠</span><span>Accueil</span>
+  </button>
+  <button class="nav-item" onclick="showPage('eleves')" id="nav-eleves">
+    <span class="nav-icon">👨‍🎓</span><span>Élèves</span>
+  </button>
+  <button class="nav-item" onclick="showPage('notes')" id="nav-notes">
+    <span class="nav-icon">📝</span><span>Notes</span>
+  </button>
+  <button class="nav-item" onclick="showPage('discipline')" id="nav-discipline">
+    <span class="nav-icon">🚨</span><span>Discipline</span>
+  </button>
+  <button class="nav-item" onclick="showPage('settings')" id="nav-settings">
+    <span class="nav-icon">⚙️</span><span>Réglages</span>
+  </button>
+</nav>
+<!-- FAB -->
+<button class="fab" id="fabBtn" onclick="fabAction()" title="Ajouter">＋</button>
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+<!-- MODAL : AJOUTER NOTE -->
+<div class="modal-overlay" id="modalNote">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="modalNoteTitle">📝 Nouvelle évaluation</div>
+      <button class="modal-close" onclick="closeModal('modalNote')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Élève</label>
+        <select id="noteEleve"></select>
+      </div>
+      <div class="form-group">
+        <label>Type d'évaluation</label>
+        <select id="noteType" onchange="updateNoteFields()">
+          <option value="DS">📘 Devoir Surveillé (DS)</option>
+          <option value="DM">📙 Devoir Maison (DM)</option>
+          <option value="Interro">📗 Interrogation</option>
+          <option value="BacBlanc">📕 Bac Blanc</option>
+          <option value="Participation">⭐ Participation</option>
+          <option value="Cahier">📓 Cahier</option>
+        </select>
+      </div>
+      <div id="noteFieldNote" class="form-group">
+        <label>Note /20</label>
+        <input type="number" id="noteValeur" min="0" max="20" step="0.5" placeholder="ex: 14.5">
+      </div>
+      <div id="noteFieldApprec" class="form-group" style="display:none;">
+        <label>Appréciation</label>
+        <select id="noteApprec">
+          <option value="TB">🟢 Très Bien (TB)</option>
+          <option value="B">🔵 Bien (B)</option>
+          <option value="AB">🟡 Assez Bien (AB)</option>
+          <option value="I">🔴 Insuffisant (I)</option>
+        </select>
+      </div>
+      <div id="noteFieldPartic" class="form-group" style="display:none;">
+        <label>Participation</label>
+        <select id="notePartic">
+          <option value="+2">⭐⭐ Excellente (+2)</option>
+          <option value="+1">⭐ Bonne (+1)</option>
+          <option value="0">➖ Neutre (0)</option>
+          <option value="-1">👎 Perturbateur (-1)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Coefficient</label>
+        <input type="number" id="noteCoeff" min="0.5" max="10" step="0.5" value="1">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="noteDate">
+      </div>
+      <div class="form-group">
+        <label>Commentaire (optionnel)</label>
+        <textarea id="noteComment" placeholder="Observations..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:var(--bg);" onclick="closeModal('modalNote')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveNote()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL : DISCIPLINE -->
+<div class="modal-overlay" id="modalDiscipline">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">🚨 Incident discipline</div>
+      <button class="modal-close" onclick="closeModal('modalDiscipline')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Élève</label>
+        <select id="disciplineEleve"></select>
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="disciplineType">
+          <option value="Avertissement">⚠️ Avertissement</option>
+          <option value="Retenue">🔴 Retenue</option>
+          <option value="Remarque">📝 Remarque</option>
+          <option value="Félicitations">🌟 Félicitations</option>
+          <option value="Exclusion">❌ Exclusion</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="disciplineDate">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="disciplineDesc" placeholder="Détails de l'incident..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:var(--bg);" onclick="closeModal('modalDiscipline')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveDiscipline()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL : PROFIL ÉLÈVE -->
+<div class="modal-overlay" id="modalProfil">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">👨‍🎓 Profil élève</div>
+      <button class="modal-close" onclick="closeModal('modalProfil')">✕</button>
+    </div>
+    <div class="modal-body" id="modalProfilBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="deleteStudentBtn">🗑️ Supprimer</button>
+      <button class="btn btn-primary" onclick="closeModal('modalProfil')">Fermer</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL : AJOUTER ÉLÈVE -->
+<div class="modal-overlay" id="modalAddStudent">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">➕ Ajouter un élève</div>
+      <button class="modal-close" onclick="closeModal('modalAddStudent')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Prénom</label>
+        <input type="text" id="newStudentPrenom" placeholder="Prénom">
+      </div>
+      <div class="form-group">
+        <label>Nom</label>
+        <input type="text" id="newStudentNom" placeholder="NOM">
+      </div>
+      <div class="form-group">
+        <label>Classe</label>
+        <select id="newStudentClasse"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:var(--bg);" onclick="closeModal('modalAddStudent')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveNewStudent()">💾 Ajouter</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL : AJOUTER CLASSE -->
+<div class="modal-overlay" id="modalAddClass">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">🏫 Ajouter une classe</div>
+      <button class="modal-close" onclick="closeModal('modalAddClass')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nom de la classe</label>
+        <input type="text" id="newClassName" placeholder="ex: 1ère Spé Maths C">
+      </div>
+      <div class="form-group">
+        <label>Niveau</label>
+        <select id="newClassNiveau">
+          <option value="1ère Spé">1ère Spécialité Maths</option>
+          <option value="Tle Spé">Terminale Spécialité Maths</option>
+          <option value="Tle Expert">Terminale Maths Expertes</option>
+          <option value="Autre">Autre</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:var(--bg);" onclick="closeModal('modalAddClass')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveNewClass()">💾 Ajouter</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL : CONFIRMATION -->
+<div class="modal-overlay" id="modalConfirm">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="confirmTitle">⚠️ Confirmation</div>
+      <button class="modal-close" onclick="closeModal('modalConfirm')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="font-size:15px;line-height:1.6;"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:var(--bg);" onclick="closeModal('modalConfirm')">Annuler</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Confirmer</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL : ÉDITER NOTE -->
+<div class="modal-overlay" id="modalEditNote">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">✏️ Modifier l'évaluation</div>
+      <button class="modal-close" onclick="closeModal('modalEditNote')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editNoteId">
+      <div class="form-group">
+        <label>Élève</label>
+        <input type="text" id="editNoteEleve" readonly style="background:#f1f3f4;cursor:not-allowed;">
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <input type="text" id="editNoteType" readonly style="background:#f1f3f4;cursor:not-allowed;">
+      </div>
+      <div id="editNoteFieldNote" class="form-group">
+        <label>Note /20</label>
+        <input type="number" id="editNoteValeur" min="0" max="20" step="0.5">
+      </div>
+      <div id="editNoteFieldApprec" class="form-group" style="display:none;">
+        <label>Appréciation</label>
+        <select id="editNoteApprec">
+          <option value="TB">🟢 Très Bien (TB)</option>
+          <option value="B">🔵 Bien (B)</option>
+          <option value="AB">🟡 Assez Bien (AB)</option>
+          <option value="I">🔴 Insuffisant (I)</option>
+        </select>
+      </div>
+      <div id="editNoteFieldPartic" class="form-group" style="display:none;">
+        <label>Participation</label>
+        <select id="editNotePartic">
+          <option value="+2">⭐⭐ Excellente (+2)</option>
+          <option value="+1">⭐ Bonne (+1)</option>
+          <option value="0">➖ Neutre (0)</option>
+          <option value="-1">👎 Perturbateur (-1)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Coefficient</label>
+        <input type="number" id="editNoteCoeff" min="0.5" max="10" step="0.5">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="editNoteDate">
+      </div>
+      <div class="form-group">
+        <label>Commentaire</label>
+        <textarea id="editNoteComment"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" onclick="deleteNoteFromEdit()">🗑️</button>
+      <button class="btn" style="background:var(--bg);" onclick="closeModal('modalEditNote')">Annuler</button>
+      <button class="btn btn-primary" onclick="updateNote()">💾 Modifier</button>
+    </div>
+  </div>
+</div>
+<script>
+// ============================================================
+// DONNÉES & STATE
+// ============================================================
+let state = {
+  currentClass: 0,
+  currentTrimestre: 1,
+  currentPage: 'dashboard',
+  editingNoteId: null
+};
+let data = {
+  classes: [
+    { id: 1, nom: '1ère Spé A', niveau: '1ère Spé' },
+    { id: 2, nom: '1ère Spé B', niveau: '1ère Spé' },
+    { id: 3, nom: 'Tle Spé',    niveau: 'Tle Spé'  },
+    { id: 4, nom: 'Tle Expert', niveau: 'Tle Expert'}
+  ],
+  students: [],
+  notes: [],
+  discipline: [],
+  coefficients: {
+    DS: 3, DM: 1, Interro: 2,
+    BacBlanc: 4, Participation: 1, Cahier: 1
+  },
+  nextStudentId: 1,
+  nextNoteId: 1,
+  nextDisciplineId: 1,
+  nextClassId: 5
+};
+const AVATAR_COLORS = [
+  '#1a73e8','#34a853','#ea4335','#ff6d00',
+  '#9c27b0','#00838f','#e91e63','#3949ab'
+];
+// ============================================================
+// INITIALISATION
+// ============================================================
+function init() {
+  loadData();
+  renderClassTabs();
+  renderCoeffSettings();
+  renderClassesList();
+  renderSettingsStudents();
+  updateAll();
+  setTodayDates();
+  // Initialiser le FAB selon la page active
+  const fab = document.getElementById('fabBtn');
+  fab.style.display = 'none';
+}
+function setTodayDates() {
+  const today = new Date().toISOString().split('T')[0];
+  ['noteDate','disciplineDate'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = today;
+  });
+}
+function updateAll() {
+  renderDashboard();
+  renderStudents();
+  renderNotes();
+  renderDiscipline();
+  renderSettingsStudents();
+  const cls = data.classes[state.currentClass];
+  const el = document.getElementById('settingsClassName');
+  if (el) el.textContent = cls ? cls.nom : '';
+}
+// ============================================================
+// SAUVEGARDE / CHARGEMENT
+// ============================================================
+function saveData() {
+  try { localStorage.setItem('mathprof_data', JSON.stringify(data)); } catch(e) {}
+}
+function loadData() {
+  try {
+    const saved = localStorage.getItem('mathprof_data');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Fusion soigneuse pour ne pas perdre les clés par défaut
+      data = Object.assign({}, data, parsed);
+      // S'assurer que les coefficients existent tous
+      const defaultCoeffs = { DS:3, DM:1, Interro:2, BacBlanc:4, Participation:1, Cahier:1 };
+      data.coefficients = Object.assign({}, defaultCoeffs, data.coefficients);
+    } else {
+      seedDemoData();
+    }
+  } catch(e) {
+    seedDemoData();
+  }
+}
+function seedDemoData() {
+  const prenoms = ['Emma','Lucas','Léa','Nathan','Chloé','Hugo','Manon',
+                   'Théo','Camille','Tom','Inès','Raphaël','Julie','Louis',
+                   'Sarah','Axel','Marie','Antoine','Lucie','Maxime',
+                   'Clara','Romain','Alice','Baptiste','Océane','Arthur',
+                   'Zoé','Paul','Elisa','Valentin'];
+  const noms    = ['Martin','Bernard','Thomas','Petit','Durand','Leroy',
+                   'Simon','Laurent','Michel','Garcia','David','Bertrand',
+                   'Robert','Richard','Roux','Vincent','Fournier','Morel',
+                   'Girard','André','Lefebvre','Mercier','Dupont','Blanc',
+                   'Bonnet','Lambert','Rousseau','Henry','Gautier','Perrin'];
+  data.classes.forEach((cls, ci) => {
+    const count = 27 + (ci % 3);
+    for (let i = 0; i < count; i++) {
+      data.students.push({
+        id: data.nextStudentId++,
+        prenom: prenoms[(ci * 27 + i) % prenoms.length],
+        nom: noms[(ci * 27 + i + 5) % noms.length].toUpperCase(),
+        classeId: cls.id,
+        avatarColor: AVATAR_COLORS[(ci * 27 + i) % AVATAR_COLORS.length]
+      });
+    }
+  });
+  saveData();
+}
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + page);
+  const navEl  = document.getElementById('nav-'  + page);
+  if (pageEl) pageEl.classList.add('active');
+  if (navEl)  navEl.classList.add('active');
+  // FAB : visible uniquement sur ces pages
+  const fab = document.getElementById('fabBtn');
+  const pagesWithFab = ['notes','discipline','eleves'];
+  if (pagesWithFab.includes(page)) {
+    fab.style.display = 'flex';
+    if (page === 'notes')           fab.title = 'Ajouter une note';
+    else if (page === 'discipline') fab.title = 'Ajouter un incident';
+    else if (page === 'eleves')     fab.title = 'Ajouter un élève';
+  } else {
+    fab.style.display = 'none';
+  }
+  state.currentPage = page;
+  updateAll();
+}
+function fabAction() {
+  if      (state.currentPage === 'notes')      openModalNote();
+  else if (state.currentPage === 'discipline') openModalDiscipline();
+  else if (state.currentPage === 'eleves')     openModalAddStudent();
+}
+// ============================================================
+// CLASSES TABS
+// ============================================================
+function renderClassTabs() {
+  const container = document.getElementById('classesTabs');
+  container.innerHTML = '';
+  data.classes.forEach((cls, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'class-tab' + (i === state.currentClass ? ' active' : '');
+    btn.textContent = cls.nom;
+    btn.onclick = () => selectClass(i);
+    container.appendChild(btn);
+  });
+}
+function selectClass(index) {
+  state.currentClass = index;
+  document.querySelectorAll('.class-tab').forEach((t, i) => {
+    t.classList.toggle('active', i === index);
+  });
+  updateAll();
+}
+// ============================================================
+// TRIMESTRE
+// ============================================================
+function setTrimestre(t, btn) {
+  state.currentTrimestre = t;
+  // Synchroniser TOUS les groupes de tabs trimestre dans toutes les pages
+  document.querySelectorAll('.trimestre-tabs').forEach(group => {
+    group.querySelectorAll('.trim-tab').forEach((tab, i) => {
+      tab.classList.toggle('active', i + 1 === t);
+    });
+  });
+  updateAll();
+}
+// ============================================================
+// HELPERS
+// ============================================================
+function getCurrentClassId() {
+  return data.classes[state.currentClass] ? data.classes[state.currentClass].id : null;
+}
+function getStudentsOfClass(classId) {
+  return data.students.filter(s => s.classeId === classId);
+}
+function getNotesOfStudent(studentId, trimestre) {
+  return data.notes.filter(n => n.studentId === studentId && n.trimestre === trimestre);
+}
+function getNotesOfClass(classId, trimestre) {
+  const ids = getStudentsOfClass(classId).map(s => s.id);
+  return data.notes.filter(n => ids.includes(n.studentId) && n.trimestre === trimestre);
+}
+function calculateMoyenne(studentId, trimestre) {
+  const notes = getNotesOfStudent(studentId, trimestre)
+    .filter(n => n.type !== 'Cahier' && n.type !== 'Participation'
+             && n.valeur !== null && n.valeur !== undefined && !isNaN(n.valeur));
+  if (!notes.length) return null;
+  let sumProd = 0, sumCoeff = 0;
+  notes.forEach(n => {
+    const coeff = parseFloat(n.coeff) || data.coefficients[n.type] || 1;
+    sumProd  += parseFloat(n.valeur) * coeff;
+    sumCoeff += coeff;
+  });
+  return sumCoeff > 0 ? sumProd / sumCoeff : null;
+}
+function moyenneClass(classId, trimestre) {
+  const moyennes = getStudentsOfClass(classId)
+    .map(s => calculateMoyenne(s.id, trimestre))
+    .filter(m => m !== null);
+  if (!moyennes.length) return null;
+  return moyennes.reduce((a, b) => a + b, 0) / moyennes.length;
+}
+function getMoyenneStyle(m) {
+  if (m === null || m === undefined) return { text: '--', cls: 'moy-moyen' };
+  const val = parseFloat(m);
+  const cls = val >= 16 ? 'moy-excellent'
+            : val >= 12 ? 'moy-bien'
+            : val >= 8  ? 'moy-moyen'
+            : 'moy-faible';
+  return { text: val.toFixed(2), cls };
+}
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  try {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'2-digit' });
+  } catch(e) { return dateStr; }
+}
+function getInitials(prenom, nom) {
+  return ((prenom || '')[0] || '').toUpperCase() + ((nom || '')[0] || '').toUpperCase();
+}
+function getStudentById(id)  { return data.students.find(s => s.id === id); }
+function getNoteById(id)     { return data.notes.find(n => n.id === id); }
+function getTypeLabel(type) {
+  const labels = {
+    DS:'DS', DM:'DM', Interro:'Interro',
+    BacBlanc:'Bac Blanc', Participation:'Participation', Cahier:'Cahier'
+  };
+  return labels[type] || type;
+}
+function getTypeClass(type) {
+  const classes = {
+    DS:'type-ds', DM:'type-dm', Interro:'type-interro',
+    BacBlanc:'type-bac', Participation:'type-part', Cahier:'type-cahier'
+  };
+  return classes[type] || 'badge-gray';
+}
+function getDisciplineIcon(type) {
+  const icons = {
+    Avertissement:'⚠️', Retenue:'🔴', Remarque:'📝',
+    Félicitations:'🌟', Exclusion:'❌'
+  };
+  return icons[type] || '📋';
+}
+function getDisciplineColor(type) {
+  const colors = {
+    Avertissement:'#fff3e0', Retenue:'#fce8e6',
+    Remarque:'#e8f0fe', Félicitations:'#e6f4ea', Exclusion:'#fce8e6'
+  };
+  return colors[type] || '#f1f3f4';
+}
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const classId = getCurrentClassId();
+  if (!classId) return;
+  const t        = state.currentTrimestre;
+  const students = getStudentsOfClass(classId);
+  const allNotes = getNotesOfClass(classId, t);
+  const studentIds = students.map(s => s.id);
+  const allDiscipline = data.discipline.filter(
+    d => studentIds.includes(d.studentId) && d.trimestre === t
+  );
+  const moyClasse = moyenneClass(classId, t);
+  const moyStyle  = getMoyenneStyle(moyClasse);
+  // Stats grid
+  const nbNotes        = allNotes.filter(n => n.type !== 'Participation' && n.type !== 'Cahier').length;
+  const nbIncidents    = allDiscipline.filter(d => d.type !== 'Félicitations').length;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-number">${students.length}</div>
+      <div class="stat-label">👨‍🎓 Élèves</div>
+    </div>
+    <div class="stat-card ${moyClasse !== null ? (moyClasse >= 12 ? 'green' : moyClasse >= 8 ? 'orange' : 'red') : ''}">
+      <div class="stat-number ${moyStyle.cls}" style="font-size:22px;">${moyStyle.text}</div>
+      <div class="stat-label">📊 Moy. classe T${t}</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-number" style="color:var(--orange);">${nbNotes}</div>
+      <div class="stat-label">
+📝 Évaluations</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-number" style="color:var(--danger);">${nbIncidents}</div>
+      <div class="stat-label">🚨 Incidents</div>
+    </div>
+  `;
+  // Top students
+  const moyennes = students
+    .map(s => ({ student: s, moy: calculateMoyenne(s.id, t) }))
+    .filter(x => x.moy !== null)
+    .sort((a, b) => b.moy - a.moy);
+  const topEl = document.getElementById('topStudents');
+  if (!moyennes.length) {
+    topEl.innerHTML = '<div class="empty-state"><div class="empty-icon">🏆</div><p>Aucune note saisie</p></div>';
+  } else {
+    topEl.innerHTML = moyennes.slice(0, 3).map((x, i) => {
+      const ms = getMoyenneStyle(x.moy);
+      return `<div class="student-item" onclick="openProfil(${x.student.id})">
+        <div class="student-avatar" style="background:${x.student.avatarColor}">${['🥇','🥈','🥉'][i]}</div>
+        <div class="student-info">
+          <div class="student-name">${x.student.prenom} ${x.student.nom}</div>
+        </div>
+        <div class="student-moyenne">
+          <span class="moyenne-badge ${ms.cls}">${ms.text}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  // Low students
+  const lowEl = document.getElementById('lowStudents');
+  const lowStudents = moyennes.filter(x => x.moy < 10).sort((a, b) => a.moy - b.moy);
+  if (!lowStudents.length) {
+    lowEl.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div><p>Tous les élèves sont au-dessus de 10</p></div>';
+  } else {
+    lowEl.innerHTML = lowStudents.slice(0, 5).map(x => {
+      const ms = getMoyenneStyle(x.moy);
+      return `<div class="student-item" onclick="openProfil(${x.student.id})">
+        <div class="student-avatar" style="background:${x.student.avatarColor}">${getInitials(x.student.prenom, x.student.nom)}</div>
+        <div class="student-info">
+          <div class="student-name">${x.student.prenom} ${x.student.nom}</div>
+        </div>
+        <div class="student-moyenne">
+          <span class="moyenne-badge ${ms.cls}">${ms.text}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  // Recent evals
+  const recentEl = document.getElementById('recentEvals');
+  const recent = allNotes.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+  if (!recent.length) {
+    recentEl.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><p>Aucune évaluation récente</p></div>';
+  } else {
+    recentEl.innerHTML = recent.map(n => {
+      const s = getStudentById(n.studentId);
+      if (!s) return '';
+      const valStr = n.type === 'Cahier'
+        ? `<span class="apprec apprec-${n.appreciation}">${n.appreciation}</span>`
+        : n.type === 'Participation'
+        ? `<span class="badge badge-purple">${n.participation}</span>`
+        : `<strong>${parseFloat(n.valeur).toFixed(1)}/20</strong>`;
+      return `<div class="discip-item">
+        <div class="discip-icon" style="background:var(--primary-light);">📝</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:13px;">${s.prenom} ${s.nom}</div>
+          <div style="font-size:12px;color:var(--text-light);">${getTypeLabel(n.type)} · ${formatDate(n.date)}</div>
+        </div>
+        ${valStr}
+      </div>`;
+    }).join('');
+  }
+}
+// ============================================================
+// ÉLÈVES
+// ============================================================
+function renderStudents() {
+  const classId = getCurrentClassId();
+  if (!classId) return;
+  const t = state.currentTrimestre;
+  const searchEl = document.getElementById('searchInput');
+  const search = searchEl ? searchEl.value.toLowerCase() : '';
+  let students = getStudentsOfClass(classId);
+  if (search) {
+    students = students.filter(s =>
+      `${s.prenom} ${s.nom}`.toLowerCase().includes(search)
+    );
+  }
+  students.sort((a, b) => a.nom.localeCompare(b.nom));
+  const container = document.getElementById('studentsList');
+  if (!students.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">👨‍🎓</div><p>Aucun élève trouvé</p></div>';
+    return;
+  }
+  container.innerHTML = students.map(s => {
+    const moy     = calculateMoyenne(s.id, t);
+    const ms      = getMoyenneStyle(moy);
+    const nbNotes = getNotesOfStudent(s.id, t).filter(n => n.type !== 'Participation' && n.type !== 'Cahier').length;
+    const nbIncid = data.discipline.filter(d => d.studentId === s.id && d.trimestre === t && d.type !== 'Félicitations').length;
+    const nbPart  = getNotesOfStudent(s.id, t).filter(n => n.type === 'Participation').length;
+    return `<div class="student-item" onclick="openProfil(${s.id})">
+      <div class="student-avatar" style="background:${s.avatarColor}">${getInitials(s.prenom, s.nom)}</div>
+      <div class="student-info">
+        <div class="student-name">${s.prenom} ${s.nom}</div>
+        <div class="student-stats">
+          ${nbNotes > 0 ? `<span class="badge badge-blue">${nbNotes} note${nbNotes > 1 ? 's' : ''}</span>` : ''}
+          ${nbPart  > 0 ? `<span class="badge badge-purple">${nbPart} part.</span>` : ''}
+          ${nbIncid > 0 ? `<span class="badge badge-red">${nbIncid} incident${nbIncid > 1 ? 's' : ''}</span>` : ''}
+        </div>
+      </div>
+      <div class="student-moyenne">
+        <span class="moyenne-badge ${ms.cls}">${ms.text}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+function filterStudents() { renderStudents(); }
+// ============================================================
+// PROFIL ÉLÈVE
+// ============================================================
+function openProfil(studentId) {
+  const s = getStudentById(studentId);
+  if (!s) return;
+  const t          = state.currentTrimestre;
+  const moy        = calculateMoyenne(s.id, t);
+  const ms         = getMoyenneStyle(moy);
+  const notes      = getNotesOfStudent(s.id, t);
+  const discipline = data.discipline.filter(d => d.studentId === s.id && d.trimestre === t);
+  const noteRows = notes
+    .filter(n => n.type !== 'Participation' && n.type !== 'Cahier')
+    .map(n => `
+      <tr>
+        <td><span class="badge ${getTypeClass(n.type)}">${getTypeLabel(n.type)}</span></td>
+        <td><strong>${parseFloat(n.valeur).toFixed(1)}/20</strong></td>
+        <td>${n.coeff}</td>
+        <td style="color:var(--text-light);font-size:12px;">${formatDate(n.date)}</td>
+        <td>
+          <button class="btn-icon" style="width:28px;height:28px;font-size:12px;"
+            onclick="openEditNote(${n.id})">✏️</button>
+        </td>
+      </tr>`).join('');
+  const cahierNotes = notes
+    .filter(n => n.type === 'Cahier')
+    .map(n => `<span class="apprec apprec-${n.appreciation}">${n.appreciation}</span>`)
+    .join(' ');
+  const particPoints = notes.filter(n => n.type === 'Participation');
+  const particSum    = particPoints.reduce((acc, n) => acc + (parseInt(n.participation) || 0), 0);
+  const discipRows = discipline.map(d => `
+    <div class="discip-item">
+      <div class="discip-icon" style="background:${getDisciplineColor(d.type)};">${getDisciplineIcon(d.type)}</div>
+      <div style="flex:1;">
+        <div style="font-weight:600;font-size:13px;">${d.type}</div>
+        <div style="font-size:12px;color:var(--text-light);">${d.description || ''} · ${formatDate(d.date)}</div>
+      </div>
+      <button class="btn-icon"
+        style="width:28px;height:28px;font-size:12px;background:#fce8e6;color:var(--danger);"
+        onclick="deleteDiscipline(${d.id})">🗑️</button>
+    </div>`).join('');
+  const classeNom = (data.classes.find(c => c.id === s.classeId) || {}).nom || '';
+  document.getElementById('modalProfilBody').innerHTML = `
+    <div class="profil-header" style="background:linear-gradient(135deg,${s.avatarColor},${s.avatarColor}cc);">
+      <div class="profil-avatar" style="background:${s.avatarColor};">${getInitials(s.prenom, s.nom)}</div>
+      <div class="profil-name">${s.prenom} ${s.nom}</div>
+      <div class="profil-class">${classeNom} · Trimestre ${t}</div>
+      <div class="profil-moy"><span class="moyenne-badge ${ms.cls}">${ms.text}/20</span></div>
+    </div>
+    ${noteRows ? `
+    <div class="section-title">📝 Notes</div>
+    <div style="overflow-x:auto;">
+      <table class="notes-table">
+        <thead><tr><th>Type</th><th>Note</th><th>Coeff</th><th>Date</th><th></th></tr></thead>
+        <tbody>${noteRows}</tbody>
+      </table>
+    </div>` : ''}
+    <div class="section-title">📓 Cahier</div>
+    <div style="padding:8px 0;">
+      ${cahierNotes || '<span style="color:var(--text-light);font-size:13px;">Aucune évaluation du cahier</span>'}
+    </div>
+    <div class="section-title">⭐ Participation</div>
+    <div style="padding:8px 0;font-size:14px;">
+      ${particPoints.length > 0
+        ? `<span class="badge ${particSum >= 0 ? 'badge-green' : 'badge-red'}">
+             Total : ${particSum > 0 ? '+' : ''}${particSum} pts
+           </span>
+           <span style="color:var(--text-light);font-size:12px;margin-left:8px;">
+             (${particPoints.length} entrée${particPoints.length > 1 ? 's' : ''})
+           </span>`
+        : '<span style="color:var(--text-light);font-size:13px;">Aucune participation enregistrée</span>'
+      }
+    </div>
+    ${discipline.length > 0 ? `
+    <div class="section-title">🚨 Discipline</div>
+    <div>${discipRows}</div>` : ''}
+  `;
+  document.getElementById('deleteStudentBtn').onclick = () => confirmDeleteStudent(studentId);
+  document.getElementById('modalProfil').classList.add('active');
+}
+// ============================================================
+// NOTES
+// ============================================================
+function renderNotes() {
+  const classId = getCurrentClassId();
+  if (!classId) return;
+  const t     = state.currentTrimestre;
+  const notes = getNotesOfClass(classId, t);
+  const tbody = document.getElementById('notesTableBody');
+  const empty = document.getElementById('notesEmpty');
+  if (!notes.length) {
+    tbody.innerHTML    = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  const sorted = notes.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+  tbody.innerHTML = sorted.map(n => {
+    const s = getStudentById(n.studentId);
+    if (!s) return '';
+    const valStr = n.type === 'Cahier'
+      ? `<span class="apprec apprec-${n.appreciation}">${n.appreciation}</span>`
+      : n.type === 'Participation'
+      ? `<span class="badge badge-purple">${n.participation}</span>`
+      : `<strong>${parseFloat(n.valeur).toFixed(1)}</strong>/20`;
+    return `<tr>
+      <td><strong>${s.prenom} ${s.nom}</strong></td>
+      <td><span class="badge ${getTypeClass(n.type)}">${getTypeLabel(n.type)}</span></td>
+      <td>${valStr}</td>
+      <td style="color:var(--text-light);">×${n.coeff}</td>
+      <td style="color:var(--text-light);font-size:12px;">${formatDate(n.date)}</td>
+      <td>
+        <button class="btn-icon" style="width:28px;height:28px;font-size:12px;"
+          onclick="openEditNote(${n.id})">✏️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+// ============================================================
+// DISCIPLINE
+// ============================================================
+function renderDiscipline() {
+  const classId = getCurrentClassId();
+  if (!classId) return;
+  const t          = state.currentTrimestre;
+  const studentIds = getStudentsOfClass(classId).map(s => s.id);
+  const incidents  = data.discipline.filter(
+    d => studentIds.includes(d.studentId) && d.trimestre === t
+  );
+  const container  = document.getElementById('disciplineList');
+  const empty      = document.getElementById('disciplineEmpty');
+  if (!incidents.length) {
+    container.innerHTML  = '';
+    empty.style.display  = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  const sorted = incidents.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+  container.innerHTML = sorted.map(d => {
+    const s = getStudentById(d.studentId);
+    if (!s) return '';
+    return `<div class="discip-item">
+      <div class="discip-icon" style="background:${getDisciplineColor(d.type)};">${getDisciplineIcon(d.type)}</div>
+      <div style="flex:1;">
+        <div style="font-weight:600;font-size:13px;">${s.prenom} ${s.nom}
+          <span class="badge" style="margin-left:6px;background:${getDisciplineColor(d.type)};color:var(--text);">${d.type}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-light);">${d.description || ''} · ${formatDate(d.date)}</div>
+      </div>
+      <button class="btn-icon"
+        style="width:28px;height:28px;font-size:12px;background:#fce8e6;color:var(--danger);"
+        onclick="deleteDiscipline(${d.id})">🗑️</button>
+    </div>`;
+  }).join('');
+}
+// ============================================================
+// MODAL NOTE
+// ============================================================
+function openModalNote() {
+  const classId  = getCurrentClassId();
+  if (!classId) return;
+  const students = getStudentsOfClass(classId).sort((a, b) => a.nom.localeCompare(b.nom));
+  const sel      = document.getElementById('noteEleve');
+  sel.innerHTML  = students.map(s =>
+    `<option value="${s.id}">${s.nom} ${s.prenom}</option>`
+  ).join('');
+  document.getElementById('noteType').value    = 'DS';
+  document.getElementById('noteValeur').value  = '';
+  document.getElementById('noteComment').value = '';
+  document.getElementById('noteCoeff').value   = data.coefficients['DS'] || 3;
+  updateNoteFields();
+  setTodayDates();
+  document.getElementById('modalNoteTitle').textContent = '📝 Nouvelle évaluation';
+  document.getElementById('modalNote').classList.add('active');
+}
+function updateNoteFields() {
+  const type  = document.getElementById('noteType').value;
+  const coeff = data.coefficients[type] || 1;
+  document.getElementById('noteCoeff').value = coeff;
+  document.getElementById('noteFieldNote').style.display   = (type === 'Cahier' || type === 'Participation') ? 'none'  : 'block';
+  document.getElementById('noteFieldApprec').style.display = type === 'Cahier'        ? 'block' : 'none';
+  document.getElementById('noteFieldPartic').style.display = type === 'Participation' ? 'block' : 'none';
+}
+function saveNote() {
+  const studentId = parseInt(document.getElementById('noteEleve').value);
+  const type      = document.getElementById('noteType').value;
+  const coeff     = parseFloat(document.getElementById('noteCoeff').value) || 1;
+  const date      = document.getElementById('noteDate').value;
+  const comment   = document.getElementById('noteComment').value.trim();
+  if (!date) { showToast('⚠️ Veuillez indiquer une date'); return; }
+  let valeur = null, appreciation = null, participation = null;
+  if (type === 'Cahier') {
+    appreciation = document.getElementById('noteApprec').value;
+  } else if (type === 'Participation') {
+    participation = document.getElementById('notePartic').value;
+  } else {
+    valeur = parseFloat(document.getElementById('noteValeur').value);
+    if (isNaN(valeur) || valeur < 0 || valeur > 20) {
+      showToast('⚠️ Note invalide (0–20)'); return;
+    }
+  }
+  data.notes.push({
+    id: data.nextNoteId++,
+    studentId, type, valeur, appreciation, participation,
+    coeff, date, comment,
+    trimestre: state.currentTrimestre
+  });
+  saveData();
+  closeModal('modalNote');
+  updateAll();
+  showToast('✅ Évaluation enregistrée');
+}
+// ============================================================
+// MODAL ÉDITER NOTE
+// ============================================================
+function openEditNote(noteId) {
+  const n = getNoteById(noteId);
+  if (!n) return;
+  const s = getStudentById(n.studentId);
+  document.getElementById('editNoteId').value      = n.id;
+  document.getElementById('editNoteEleve').value   = s ? `${s.nom} ${s.prenom}` : '';
+  document.getElementById('editNoteType').value    = getTypeLabel(n.type);
+  document.getElementById('editNoteCoeff').value   = n.coeff;
+  document.getElementById('editNoteDate').value    = n.date;
+  document.getElementById('editNoteComment').value = n.comment || '';
+  document.getElementById('editNoteFieldNote').style.display   = (n.type === 'Cahier' || n.type === 'Participation') ? 'none'  : 'block';
+  document.getElementById('editNoteFieldApprec').style.display = n.type === 'Cahier'        ? 'block' : 'none';
+  document.getElementById('editNoteFieldPartic').style.display = n.type === 'Participation' ? 'block' : 'none';
+  if (n.type === 'Cahier') {
+    document.getElementById('editNoteApprec').value = n.appreciation || 'B';
+  } else if (n.type === 'Participation') {
+    document.getElementById('editNotePartic').value = n.participation || '0';
+  } else {
+    document.getElementById('editNoteValeur').value = n.valeur;
+  }
+  closeModal('modalProfil');
+  document.getElementById('modalEditNote').classList.add('active');
+}
+function updateNote() {
+  const id = parseInt(document.getElementById('editNoteId').value);
+  const n  = getNoteById(id);
+  if (!n) return;
+  const coeff   = parseFloat(document.getElementById('editNoteCoeff').value) || 1;
+  const date    = document.getElementById('editNoteDate').value;
+  const comment = document.getElementById('editNoteComment').value.trim();
+  if (!date) { showToast('⚠️ Veuillez indiquer une date'); return; }
+  if (n.type === 'Cahier') {
+    n.appreciation = document.getElementById('editNoteApprec').value;
+  } else if (n.type === 'Participation') {
+    n.participation = document.getElementById('editNotePartic').value;
+  } else {
+    const valeur = parseFloat(document.getElementById('editNoteValeur').value);
+    if (isNaN(valeur) || valeur < 0 || valeur > 20) {
+      showToast('⚠️ Note invalide (0–20)'); return;
+    }
+    n.valeur = valeur;
+  }
+  n.coeff   = coeff;
+  n.date    = date;
+  n.comment = comment;
+  saveData();
+  closeModal('modalEditNote');
+  updateAll();
+  showToast('✅ Évaluation modifiée');
+}
+function deleteNoteFromEdit() {
+  const id = parseInt(document.getElementById('editNoteId').value);
+  showConfirm(
+    '🗑️ Supprimer cette évaluation ?',
+    'Cette action est irréversible.',
+    () => {
+      data.notes = data.notes.filter(n => n.id !== id);
+      saveData();
+      closeModal('modalEditNote');
+      updateAll();
+      showToast('🗑️ Évaluation supprimée');
+    }
+  );
+}
+// ============================================================
+// MODAL DISCIPLINE
+// ============================================================
+function openModalDiscipline() {
+  const classId  = getCurrentClassId();
+  if (!classId) return;
+  const students = getStudentsOfClass(classId).sort((a, b) => a.nom.localeCompare(b.nom));
+  const sel      = document.getElementById('disciplineEleve');
+  sel.innerHTML  = students.map(s =>
+    `<option value="${s.id}">${s.nom} ${s.prenom}</option>`
+  ).join('');
+  document.getElementById('disciplineDesc').value = '';
+  document.getElementById('disciplineDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('modalDiscipline').classList.add('active');
+}
+function saveDiscipline() {
+  const studentId   = parseInt(document.getElementById('disciplineEleve').value);
+  const type        = document.getElementById('disciplineType').value;
+  const date        = document.getElementById('disciplineDate').value;
+  const description = document.getElementById('disciplineDesc').value.trim();
+  if (!date) { showToast('⚠️ Veuillez indiquer une date'); return; }
+  data.discipline.push({
+    id: data.nextDisciplineId++,
+    studentId, type, date, description,
+    trimestre: state.currentTrimestre
+  });
+  saveData();
+  closeModal('modalDiscipline');
+  updateAll();
+  showToast('✅ Incident enregistré');
+}
+function deleteDiscipline(id) {
+  showConfirm(
+    '🗑️ Supprimer cet incident ?',
+    'Cette action est irréversible.',
+    () => {
+      data.discipline = data.discipline.filter(d => d.id !== id);
+      saveData();
+      closeModal('modalProfil');
+      updateAll();
+      showToast('🗑️ Incident supprimé');
+    }
+  );
+}
+// ============================================================
+// AJOUTER ÉLÈVE
+// ============================================================
+function openModalAddStudent() {
+  document.getElementById('newStudentPrenom').value = '';
+  document.getElementById('newStudentNom').value    = '';
+  const sel       = document.getElementById('newStudentClasse');
+  sel.innerHTML   = data.classes.map(c =>
+    `<option value="${c.id}">${c.nom}</option>`
+  ).join('');
+  sel.value = getCurrentClassId();
+  document.getElementById('modalAddStudent').classList.add('active');
+}
+function saveNewStudent() {
+  const prenom   = document.getElementById('newStudentPrenom').value.trim();
+  const nom      = document.getElementById('newStudentNom').value.trim().toUpperCase();
+  const classeId = parseInt(document.getElementById('newStudentClasse').value);
+  if (!prenom || !nom) { showToast('⚠️ Prénom et nom requis'); return; }
+  data.students.push({
+    id: data.nextStudentId++,
+    prenom, nom, classeId,
+    avatarColor: AVATAR_COLORS[data.nextStudentId % AVATAR_COLORS.length]
+  });
+  saveData();
+  closeModal('modalAddStudent');
+  updateAll();
+  showToast('✅ Élève ajouté');
+}
+function confirmDeleteStudent(studentId) {
+  const s = getStudentById(studentId);
+  showConfirm(
+    '🗑️ Supprimer cet élève ?',
+    `Supprimer ${s ? s.prenom + ' ' + s.nom : ''} et toutes ses données ?`,
+    () => {
+      data.students   = data.students.filter(st => st.id !== studentId);
+      data.notes      = data.notes.filter(n => n.studentId !== studentId);
+      data.discipline = data.discipline.filter(d => d.studentId !== studentId);
+      saveData();
+      closeModal('modalProfil');
+      updateAll();
+      showToast('🗑️ Élève supprimé');
+    }
+  );
+}
+// ============================================================
+// AJOUTER CLASSE
+// ============================================================
+function openModalAddClass() {
+  document.getElementById('newClassName').value = '';
+  document.getElementById('modalAddClass').classList.add('active');
+}
+function saveNewClass() {
+  const nom    = document.getElementById('newClassName').value.trim();
+  const niveau = document.getElementById('newClassNiveau').value;
+  if (!nom) { showToast('⚠️ Nom de classe requis'); return; }
+  data.classes.push({ id: data.nextClassId++, nom, niveau });
+  saveData();
+  closeModal('modalAddClass');
+  renderClassTabs();
+  renderClassesList();
+  updateAll();
+  showToast('✅ Classe ajoutée');
+}
+// ============================================================
+// PARAMÈTRES — COEFFICIENTS
+// ============================================================
+function renderCoeffSettings() {
+  const container = document.getElementById('coeffSettings');
+  if (!container) return;
+  const types  = ['DS','DM','Interro','BacBlanc','Participation','Cahier'];
+  const labels = {
+    DS:'📘 DS (Devoir Surveillé)',
+    DM:'📙 DM (Devoir Maison)',
+    Interro:'📗 Interrogation',
+    BacBlanc:'📕 Bac Blanc',
+    Participation:'⭐ Participation',
+    Cahier:'📓 Cahier'
+  };
+  container.innerHTML = types.map(type => `
+    <div class="settings-item">
+      <div class="settings-label">
+        <span>${labels[type]}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="btn-icon" style="width:28px;height:28px;font-size:14px;"
+          onclick="changeCoeff('${type}',-0.5)">−</button>
+        <strong style="min-width:24px;text-align:center;font-size:16px;"
+          id="coeff-${type}">${data.coefficients[type]}</strong>
+        <button class="btn-icon" style="width:28px;height:28px;font-size:14px;"
+          onclick="changeCoeff('${type}',0.5)">＋</button>
+      </div>
+    </div>
+  `).join('');
+}
+function changeCoeff(type, delta) {
+  const newVal = Math.max(0.5, Math.round((data.coefficients[type] + delta) * 2) / 2);
+  data.coefficients[type] = newVal;
+  const el = document.getElementById('coeff-' + type);
+  if (el) el.textContent = newVal;
+  saveData();
+  showToast(`✅ Coeff ${type} → ${newVal}`);
+}
+// ============================================================
+// PARAMÈTRES — CLASSES
+// ============================================================
+function renderClassesList() {
+  const container = document.getElementById('classesList');
+  if (!container) return;
+  container.innerHTML = data.classes.map((cls) => `
+    <div class="settings-item">
+      <div class="settings-label">
+        <div class="settings-icon" style="background:var(--primary-light);color:var(--primary);">🏫</div>
+        <div>
+          <div style="font-weight:600;">${cls.nom}</div>
+          <div style="font-size:12px;color:var(--text-light);">
+            ${cls.niveau} · ${getStudentsOfClass(cls.id).length} élèves
+          </div>
+        </div>
+      </div>
+      <button class="btn-icon"
+        style="width:28px;height:28px;font-size:12px;background:#fce8e6;color:var (--danger);"
+        onclick="confirmDeleteClass(${cls.id})">🗑️</button>
+    </div>
+  `).join('');
+}
+function confirmDeleteClass(classId) {
+  const cls        = data.classes.find(c => c.id === classId);
+  const nbStudents = getStudentsOfClass(classId).length;
+  showConfirm(
+    '🗑️ Supprimer cette classe ?',
+    `Supprimer "${cls ? cls.nom : ''}" et ses ${nbStudents} élève(s) avec toutes leurs données ?`,
+    () => {
+      const studentIds = getStudentsOfClass(classId).map(s => s.id);
+      data.students    = data.students.filter(s => s.classeId !== classId);
+      data.notes       = data.notes.filter(n => !studentIds.includes(n.studentId));
+      data.discipline  = data.discipline.filter(d => !studentIds.includes(d.studentId));
+      data.classes     = data.classes.filter(c => c.id !== classId);
+      if (state.currentClass >= data.classes.length) state.currentClass = 0;
+      saveData();
+      renderClassTabs();
+      renderClassesList();
+      updateAll();
+      showToast('🗑️ Classe supprimée');
+    }
+  );
+}
+// ============================================================
+// PARAMÈTRES — ÉLÈVES
+// ============================================================
+function renderSettingsStudents() {
+  const container = document.getElementById('settingsStudentsList');
+  if (!container) return;
+  const classId  = getCurrentClassId();
+  if (!classId) {
+    container.innerHTML = '<div class="empty-state" style="padding:20px 0;"><div class="empty-icon">👨‍🎓</div><p>Aucune classe disponible</p></div>';
+    return;
+  }
+  const students = getStudentsOfClass(classId).sort((a, b) => a.nom.localeCompare(b.nom));
+  const el = document.getElementById('settingsClassName');
+  if (el) el.textContent = (data.classes.find(c => c.id === classId) || {}).nom || '';
+  if (!students.length) {
+    container.innerHTML = '<div class="empty-state" style="padding:20px 0;"><div class="empty-icon">👨‍🎓</div><p>Aucun élève dans cette classe</p></div>';
+    return;
+  }
+  container.innerHTML = students.map(s => `
+    <div class="settings-item">
+      <div class="settings-label">
+        <div class="student-avatar"
+          style="background:${s.avatarColor};width:32px;height:32px;font-size:13px;
+                 border-radius:50%;display:flex;align-items:center;justify-content:center;
+                 font-weight:700;color:white;flex-shrink:0;">
+          ${getInitials(s.prenom, s.nom)}
+        </div>
+        <span>${s.prenom} ${s.nom}</span>
+      </div>
+      <button class="btn-icon"
+        style="width:28px;height:28px;font-size:12px;background:#fce8e6;color:var(--danger);"
+        onclick="confirmDeleteStudent(${s.id})">🗑️</button>
+    </div>
+  `).join('');
+}
+// ============================================================
+// COULEUR
+// ============================================================
+function changeColor(primary, dark, el) {
+  document.documentElement.style.setProperty('--primary',       primary);
+  document.documentElement.style.setProperty('--primary-dark',  dark);
+  document.documentElement.style.setProperty('--primary-light', primary + '22');
+  document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = primary;
+  showToast('🎨 Couleur mise à jour');
+}
+// ============================================================
+// EXPORT / IMPORT
+// ============================================================
+function exportData() {
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `mathprof_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 Export réussi');
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      showConfirm(
+        '📥 Importer ces données ?',
+        'Cela remplacera toutes vos données actuelles.',
+        () => {
+          data = Object.assign({}, data, imported);
+          const defaultCoeffs = { DS:3, DM:1, Interro:2, BacBlanc:4, Participation:1, Cahier:1 };
+          data.coefficients   = Object.assign({}, defaultCoeffs, data.coefficients);
+          saveData();
+          renderClassTabs();
+          renderCoeffSettings();
+          renderClassesList();
+          renderSettingsStudents();
+          updateAll();
+          showToast('✅ Import réussi');
+        }
+      );
+    } catch(err) {
+      showToast('❌ Fichier invalide');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+function confirmReset() {
+  showConfirm(
+    '⚠️ Réinitialiser toutes les données ?',
+    'Toutes les classes, élèves, notes et incidents seront supprimés. Cette action est irréversible.',
+    () => {
+      localStorage.removeItem('mathprof_data');
+      location.reload();
+    }
+  );
+}
+// ============================================================
+// MODALES UTILITAIRES
+// ============================================================
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('active');
+}
+function showConfirm(title, message, onConfirm) {
+  document.getElementById('confirmTitle').textContent   = title;
+  document.getElementById('confirmMessage').textContent = message;
+  document.getElementById('confirmOkBtn').onclick = () => {
+    closeModal('modalConfirm');
+    onConfirm();
+  };
+  document.getElementById('modalConfirm').classList.add('active');
+}
+// Fermer une modale en cliquant sur l'overlay
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('active');
+  });
+});
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+// ============================================================
+// LANCEMENT
+// ============================================================
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
